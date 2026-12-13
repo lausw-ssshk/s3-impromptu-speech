@@ -30,7 +30,7 @@
     }
     header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 18px;
+      padding: 8px 18px;
     }
     header a {
       text-decoration: none; color: var(--primary-dark); font-weight: 600;
@@ -101,8 +101,75 @@
     .all span { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 3px 11px; font-size: 0.92rem; color: var(--ink); }
     .all span.booklet { background: #fff3bf; border-color: #f1dd85; }
     .all span.used { opacity: 0.45; text-decoration: line-through; }
-    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 0 12px 14px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 0 12px 8px; }
     @media (prefers-reduced-motion: reduce) { #topic.pop { animation: none; } }
+
+    /* layout: topic + speaker on the left, timer on the right */
+    main { gap: 12px; padding: 6px 18px 14px; }
+    .stage {
+      width: min(1400px, 97vw);
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 34%);
+      gap: 18px; align-items: stretch;
+    }
+    .topic-card { width: auto; min-height: min(58vh, 540px); padding: 18px 22px; gap: 4px; }
+
+    /* speaker rotation */
+    .turn { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .turn .label { color: var(--muted); font-size: clamp(0.9rem, 1.4vw, 1.15rem); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .students { display: flex; gap: clamp(8px, 1.2vw, 16px); justify-content: center; }
+    .students span {
+      min-width: clamp(92px, 11vw, 170px);
+      padding: 6px 12px; border-radius: 14px;
+      border: 2px solid var(--border); background: #f4f7fb; color: var(--muted);
+      font-weight: 700; font-size: clamp(0.95rem, 1.7vw, 1.45rem);
+      transition: background 0.15s, color 0.15s, transform 0.15s;
+    }
+    .students span.current {
+      background: #c2410c; border-color: #c2410c; color: #fff;
+      transform: scale(1.06); box-shadow: 0 6px 16px rgba(194,65,12,0.28);
+    }
+    #speaker {
+      font-size: clamp(2rem, 4.6vw, 3.8rem); font-weight: 800; line-height: 1.1;
+      color: #c2410c;
+    }
+    .divider { width: 60%; height: 2px; background: var(--border); margin: 8px 0 6px; border-radius: 2px; }
+    #topic { font-size: clamp(2.2rem, 6.4vw, 5.6rem); }
+
+    /* timer */
+    .timer-card {
+      background: #fff; border: 2px solid var(--border); border-radius: 24px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px 16px; text-align: center; gap: 8px;
+    }
+    .timer-card .label { color: var(--muted); font-size: clamp(0.9rem, 1.4vw, 1.15rem); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    #timerDisplay {
+      font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1;
+      font-size: clamp(4rem, 10vw, 9rem); color: var(--primary-dark);
+    }
+    #timerStatus { min-height: 1.4em; font-weight: 700; font-size: clamp(1rem, 1.8vw, 1.5rem); color: var(--muted); }
+    .timer-card.running #timerDisplay { color: var(--accent-dark); }
+    .timer-card.running #timerStatus { color: var(--accent-dark); }
+    .timer-card.paused #timerDisplay { color: #9a6700; }
+    .timer-card.paused #timerStatus { color: #9a6700; }
+    .timer-card.low #timerDisplay { color: #b45309; }
+    .timer-card.up { border-color: #c62828; background: #fff1f1; }
+    .timer-card.up #timerDisplay { color: #c62828; }
+    .timer-card.up #timerStatus { color: #c62828; font-size: clamp(1.5rem, 3vw, 2.6rem); font-weight: 800; }
+    .timer-card.up.flash { animation: flash 0.6s ease-in-out 4; }
+    @keyframes flash { 50% { background: #ffd6d6; } }
+    .timer-controls { display: flex; flex-direction: column; gap: 10px; width: min(100%, 300px); margin-top: 6px; }
+    .timer-controls button { width: 100%; padding: 10px 16px; min-height: 50px; font-size: clamp(1rem, 1.6vw, 1.3rem); }
+    button.start { background: var(--primary); color: #fff; }
+    button.start:hover { background: var(--primary-dark); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    @media (max-width: 860px) {
+      .stage { grid-template-columns: 1fr; }
+      .topic-card { min-height: 0; }
+      .timer-controls { flex-direction: row; flex-wrap: wrap; width: 100%; justify-content: center; }
+      .timer-controls button { width: auto; flex: 1 1 120px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .timer-card.up.flash { animation: none; } }
   </style>
 </head>
 <body>
@@ -115,15 +182,43 @@
   <main>
     <h1>🎲 Random Topic Selector</h1>
 
-    <div class="topic-card" aria-live="polite">
-      <div class="label" id="label">Press “Next topic” to start</div>
-      <p id="topic" class="placeholder">Ready?</p>
-      <div class="booklet-tag" id="bookletTag">📘 Booklet practice topic (p.28)</div>
-    </div>
+    <div class="stage">
+      <div class="topic-card">
+        <div class="turn" aria-live="polite">
+          <div class="label">Whose turn?</div>
+          <div class="students" id="students" aria-hidden="true">
+            <span data-i="0">Student A</span>
+            <span data-i="1">Student B</span>
+            <span data-i="2">Student C</span>
+            <span data-i="3">Student D</span>
+          </div>
+          <div id="speaker">Student A</div>
+        </div>
 
-    <div class="controls">
-      <button type="button" class="primary" id="nextBtn">🎲 Next topic</button>
-      <button type="button" class="secondary" id="resetBtn" title="Start a new round with all topics">↺ Reset round</button>
+        <div class="divider" aria-hidden="true"></div>
+
+        <div aria-live="polite" style="display:flex;flex-direction:column;align-items:center">
+          <div class="label" id="label">Press “Next topic” to start</div>
+          <p id="topic" class="placeholder">Ready?</p>
+          <div class="booklet-tag" id="bookletTag">📘 Booklet practice topic (p.28)</div>
+        </div>
+
+        <div class="controls" style="margin-top:14px">
+          <button type="button" class="primary" id="nextBtn">🎲 Next topic</button>
+          <button type="button" class="secondary" id="resetBtn" title="Start a new round with all topics, back to Student A">↺ Reset round</button>
+        </div>
+      </div>
+
+      <div class="timer-card" id="timerCard">
+        <div class="label">⏱️ 1-minute timer</div>
+        <div id="timerDisplay" role="timer" aria-live="off">1:00</div>
+        <div id="timerStatus" aria-live="polite">Ready</div>
+        <div class="timer-controls">
+          <button type="button" class="start" id="timerStartBtn">▶ Start</button>
+          <button type="button" class="secondary" id="timerPauseBtn" disabled>⏸ Pause</button>
+          <button type="button" class="secondary" id="timerResetBtn">↺ Reset to 1:00</button>
+        </div>
+      </div>
     </div>
 
     <div id="notice"></div>
@@ -141,7 +236,7 @@
     </details>
   </main>
 
-  <footer>No topic repeats until every topic has been shown. Keys: Space / Enter / → = next topic</footer>
+  <footer>Students take turns: A → B → C → D → A … Each new topic is the next student’s turn. No topic repeats until every topic has been shown. Keys: Space / Enter / → = next topic</footer>
 
   <script>
     // Topic bank: short, concrete, school-appropriate topics for junior secondary ESL learners.
@@ -299,6 +394,8 @@
         roundCountEl.textContent = positionInRound;
         roundNoEl.textContent = roundNo;
         renderList();
+        advanceSpeakerForNewTopic();
+        resetTimer(); // the next student starts fresh with 1:00, stopped
       }
 
       function resetRound() {
@@ -315,7 +412,162 @@
         roundCountEl.textContent = 0;
         roundNoEl.textContent = 1;
         renderList();
+        resetSpeaker();
+        resetTimer();
       }
+
+
+      // ---------- Speaker rotation: Student A → B → C → D → A … ----------
+      var SPEAKERS = ['Student A', 'Student B', 'Student C', 'Student D'];
+      var speakerIdx = 0;     // index of the student whose turn it is
+      var drawsTotal = 0;     // topics drawn since the last Reset round
+      var speakerEl = document.getElementById('speaker');
+      var studentEls = Array.prototype.slice.call(document.querySelectorAll('#students span'));
+
+      function renderSpeaker() {
+        speakerEl.textContent = SPEAKERS[speakerIdx];
+        studentEls.forEach(function (el, i) { el.classList.toggle('current', i === speakerIdx); });
+      }
+
+      // Called each time a new topic is drawn. The first draw is Student A's turn;
+      // every later draw moves on to the next student.
+      function advanceSpeakerForNewTopic() {
+        if (drawsTotal > 0) speakerIdx = (speakerIdx + 1) % SPEAKERS.length;
+        drawsTotal++;
+        renderSpeaker();
+      }
+
+      function resetSpeaker() {
+        speakerIdx = 0;
+        drawsTotal = 0;
+        renderSpeaker();
+      }
+
+      // ---------- 1-minute countdown timer ----------
+      var TIMER_MS = 60 * 1000;
+      var timerState = 'ready';   // ready | running | paused | up
+      var remainingMs = TIMER_MS;
+      var endAt = 0;
+      var tickId = null;
+      var audioCtx = null;
+
+      var timerCard = document.getElementById('timerCard');
+      var timerDisplay = document.getElementById('timerDisplay');
+      var timerStatus = document.getElementById('timerStatus');
+      var timerStartBtn = document.getElementById('timerStartBtn');
+      var timerPauseBtn = document.getElementById('timerPauseBtn');
+
+      function fmt(ms) {
+        var s = Math.max(0, Math.ceil(ms / 1000));
+        var m = Math.floor(s / 60);
+        s = s % 60;
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function renderTimer() {
+        timerDisplay.textContent = fmt(remainingMs);
+        timerCard.classList.toggle('running', timerState === 'running');
+        timerCard.classList.toggle('paused', timerState === 'paused');
+        timerCard.classList.toggle('up', timerState === 'up');
+        timerCard.classList.toggle('low', timerState === 'running' && remainingMs <= 10000);
+        if (timerState === 'ready') timerStatus.textContent = remainingMs < TIMER_MS ? 'Stopped' : 'Ready';
+        else if (timerState === 'running') timerStatus.textContent = 'Counting down…';
+        else if (timerState === 'paused') timerStatus.textContent = 'Paused';
+        else if (timerState === 'up') timerStatus.textContent = '⏰ Time’s up!';
+        timerStartBtn.disabled = (timerState === 'running' || timerState === 'paused');
+        timerPauseBtn.disabled = !(timerState === 'running' || timerState === 'paused');
+        timerPauseBtn.textContent = timerState === 'paused' ? '▶ Resume' : '⏸ Pause';
+      }
+
+      function stopTicking() {
+        if (tickId !== null) { clearInterval(tickId); tickId = null; }
+      }
+
+      function tick() {
+        if (timerState !== 'running') return;
+        remainingMs = endAt - Date.now();
+        if (remainingMs <= 0) {
+          remainingMs = 0;
+          timerState = 'up';
+          stopTicking();
+          renderTimer();
+          timerCard.classList.remove('flash');
+          void timerCard.offsetWidth;
+          timerCard.classList.add('flash');
+          beep();
+          return;
+        }
+        renderTimer();
+      }
+
+      function ensureAudio() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      // Three short beeps generated with the Web Audio API (no sound file).
+      function beep() {
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          for (var i = 0; i < 3; i++) {
+            var t0 = ctx.currentTime + i * 0.35;
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 880;
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.27);
+          }
+        } catch (e) { /* sound is optional */ }
+      }
+
+      function startTimer() {
+        if (timerState === 'running' || timerState === 'paused') return;
+        ensureAudio(); // unlock audio on this click so the beep can play later
+        if (timerState === 'up' || remainingMs <= 0) remainingMs = TIMER_MS;
+        timerState = 'running';
+        endAt = Date.now() + remainingMs;
+        stopTicking();
+        tickId = setInterval(tick, 200);
+        timerCard.classList.remove('flash');
+        renderTimer();
+      }
+
+      function pauseOrResumeTimer() {
+        if (timerState === 'running') {
+          remainingMs = Math.max(0, endAt - Date.now());
+          timerState = 'paused';
+          stopTicking();
+        } else if (timerState === 'paused') {
+          timerState = 'running';
+          endAt = Date.now() + remainingMs;
+          stopTicking();
+          tickId = setInterval(tick, 200);
+        }
+        renderTimer();
+      }
+
+      function resetTimer() {
+        stopTicking();
+        timerState = 'ready';
+        remainingMs = TIMER_MS;
+        timerCard.classList.remove('flash');
+        renderTimer();
+      }
+
+      timerStartBtn.addEventListener('click', startTimer);
+      timerPauseBtn.addEventListener('click', pauseOrResumeTimer);
+      document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
 
       document.getElementById('nextBtn').addEventListener('click', nextTopic);
       document.getElementById('resetBtn').addEventListener('click', resetRound);
@@ -331,6 +583,8 @@
       });
 
       renderList();
+      renderSpeaker();
+      renderTimer();
 
       // For testing: expose the bank size.
       window.IMPROMPTU_TOPIC_COUNT = TOPICS.length;
