@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>S3 Oral · &lt;11&gt; Impromptu Speaking</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #1a2332;
+      --muted: #5a6a7e;
+      --primary: #1e5a96;
+      --primary-soft: #e8f1fa;
+      --accent: #0f7a5a;
+      --accent-soft: #e6f5ef;
+      --border: #d5dee9;
+      --shadow: 0 8px 24px rgba(26, 35, 50, 0.08);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(160deg, #eef4fb 0%, #f8fafc 45%, #eef6f2 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 32px 16px 48px; }
+    header { text-align: center; margin-bottom: 24px; }
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero { display: flex; justify-content: center; gap: 10px; margin-bottom: 14px; }
+    .hero span {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      display: grid; place-items: center;
+      font-size: 1.75rem;
+      box-shadow: 0 4px 12px rgba(26,35,50,0.06);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.8rem; letter-spacing: 0.01em; }
+    .subtitle { color: var(--muted); font-size: 1rem; margin: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+    }
+    .card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(26, 35, 50, 0.12); }
+    .card:active { transform: translateY(0); }
+    .card-icon { font-size: 1.75rem; margin-bottom: 8px; }
+    .card h2 { margin: 0 0 6px; font-size: 1.25rem; color: var(--primary); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.98rem; }
+    .card .go { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--primary); font-size: 0.95rem; }
+    .card.green h2, .card.green .go { color: var(--accent); }
+    .card.green:hover { border-color: var(--accent); }
+    .info {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-top: 8px;
+    }
+    .info h3 { margin: 0 0 8px; font-size: 1.02rem; }
+    .info p { margin: 0 0 8px; color: var(--muted); font-size: 0.95rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .meta { text-align: center; margin-top: 28px; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">S3 Oral · &lt;11&gt; Impromptu Speaking · p.28</div>
+      <div class="hero" aria-hidden="true">
+        <span>🎤</span><span>❓</span><span>🎲</span>
+      </div>
+      <h1>Impromptu Speaking</h1>
+      <p class="subtitle">Give a short speech with little or no preparation</p>
+    </header>
+
+    <a class="card" href="slides.html">
+      <div class="card-icon">📽️</div>
+      <h2>Tips Slides</h2>
+      <p>Structure, signal markers, starting with a question, guiding questions, talking to the audience, fun personal anecdotes and sharing personal experience. Use ← → or the buttons.</p>
+      <span class="go">Open the slides →</span>
+    </a>
+
+    <a class="card green" href="topics.html">
+      <div class="card-icon">🎲</div>
+      <h2>Random Topic Selector</h2>
+      <p>One topic at a time in big letters. Press “Next topic” for a new one. No topic repeats until all topics have been shown.</p>
+      <span class="go">Pick a topic →</span>
+    </a>
+
+    <section class="info">
+      <h3>Practice topics from the booklet (p.28)</h3>
+      <p>Choose one topic and give an impromptu speech to your class.</p>
+      <div class="chips">
+        <span class="chip">1) Robots</span>
+        <span class="chip">2) Mobile phones</span>
+        <span class="chip">3) Artificial intelligence (AI)</span>
+        <span class="chip">4) Helping others</span>
+        <span class="chip">5) Volunteering</span>
+      </div>
+    </section>
+
+    <p class="meta">S3 English · Salesian English School · No login · Works offline after first load</p>
+  </div>
+</body>
+</html>

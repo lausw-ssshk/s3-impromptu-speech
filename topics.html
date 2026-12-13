@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Random Topic Selector · S3 Impromptu Speaking</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>" />
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6a7e;
+      --primary: #1e5a96;
+      --primary-dark: #164573;
+      --primary-soft: #e8f1fa;
+      --accent: #0f7a5a;
+      --accent-dark: #0b5e45;
+      --accent-soft: #e6f5ef;
+      --border: #d5dee9;
+      --shadow: 0 8px 24px rgba(26, 35, 50, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(160deg, #eef4fb 0%, #f8fafc 45%, #eef6f2 100%);
+      color: var(--ink);
+      display: flex; flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 18px;
+    }
+    header a {
+      text-decoration: none; color: var(--primary-dark); font-weight: 600;
+      border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 13px;
+    }
+    header .badge {
+      background: var(--primary-soft); color: var(--primary); font-weight: 700;
+      border-radius: 999px; padding: 4px 12px; font-size: 0.95rem;
+    }
+    main {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px 18px 24px; text-align: center; gap: 18px;
+    }
+    h1 { margin: 0; font-size: clamp(1.2rem, 2.6vw, 2rem); color: var(--primary-dark); }
+    .topic-card {
+      width: min(1200px, 96vw);
+      min-height: min(46vh, 440px);
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 24px;
+      position: relative;
+    }
+    .topic-card .label { color: var(--muted); font-size: clamp(0.95rem, 1.6vw, 1.3rem); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    #topic {
+      margin: 0.25em 0 0;
+      font-size: clamp(2.4rem, 8.5vw, 7rem);
+      line-height: 1.1;
+      font-weight: 800;
+      color: var(--primary-dark);
+      overflow-wrap: anywhere;
+    }
+    #topic.placeholder { color: var(--muted); font-weight: 600; font-size: clamp(1.6rem, 4.5vw, 3.2rem); }
+    #topic.pop { animation: pop 0.28s ease-out; }
+    @keyframes pop { from { transform: scale(0.85); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+    .booklet-tag {
+      margin-top: 14px; background: #fff3bf; color: #6b4e00; font-weight: 700;
+      border-radius: 999px; padding: 4px 14px; font-size: clamp(0.85rem, 1.4vw, 1.1rem);
+      visibility: hidden;
+    }
+    .booklet-tag.show { visibility: visible; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    button {
+      font: inherit; font-weight: 700; cursor: pointer;
+      border-radius: 14px; padding: 14px 28px; border: 2px solid transparent;
+      font-size: clamp(1.05rem, 2vw, 1.5rem);
+      min-height: 56px;
+    }
+    button.primary { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(15,122,90,0.25); }
+    button.primary:hover { background: var(--accent-dark); }
+    button.secondary { background: #fff; color: var(--primary-dark); border-color: var(--border); }
+    button.secondary:hover { border-color: var(--primary); }
+    button:focus-visible, a:focus-visible { outline: 3px solid #8fbbe6; outline-offset: 2px; }
+    .stats {
+      display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center;
+      color: var(--muted); font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+    }
+    .stats strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    #notice {
+      min-height: 1.5em; color: var(--accent-dark); font-weight: 600;
+      font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+    }
+    details { width: min(1000px, 96vw); text-align: left; color: var(--muted); }
+    summary { cursor: pointer; text-align: center; font-weight: 600; color: var(--primary-dark); }
+    .all { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+    .all span { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 3px 11px; font-size: 0.92rem; color: var(--ink); }
+    .all span.booklet { background: #fff3bf; border-color: #f1dd85; }
+    .all span.used { opacity: 0.45; text-decoration: line-through; }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 0 12px 14px; }
+    @media (prefers-reduced-motion: reduce) { #topic.pop { animation: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">🏠 Home</a>
+    <span class="badge">S3 Oral · &lt;11&gt; Impromptu Speaking · p.28</span>
+    <a href="slides.html">📽️ Tips slides</a>
+  </header>
+
+  <main>
+    <h1>🎲 Random Topic Selector</h1>
+
+    <div class="topic-card" aria-live="polite">
+      <div class="label" id="label">Press “Next topic” to start</div>
+      <p id="topic" class="placeholder">Ready?</p>
+      <div class="booklet-tag" id="bookletTag">📘 Booklet practice topic (p.28)</div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="primary" id="nextBtn">🎲 Next topic</button>
+      <button type="button" class="secondary" id="resetBtn" title="Start a new round with all topics">↺ Reset round</button>
+    </div>
+
+    <div id="notice"></div>
+
+    <div class="stats">
+      <span>Topics in the bank: <strong id="bankCount">0</strong></span>
+      <span>Shown this round: <strong id="roundCount">0</strong> / <strong id="bankCount2">0</strong></span>
+      <span>Round: <strong id="roundNo">1</strong></span>
+    </div>
+
+    <details>
+      <summary>Show all topics</summary>
+      <div class="all" id="allTopics"></div>
+      <p style="text-align:center;font-size:0.85rem">Highlighted = booklet practice topics. Crossed out = already shown in this round.</p>
+    </details>
+  </main>
+
+  <footer>No topic repeats until every topic has been shown. Keys: Space / Enter / → = next topic</footer>
+
+  <script>
+    // Topic bank: short, concrete, school-appropriate topics for junior secondary ESL learners.
+    var TOPICS = [
+      "Robots",
+      "Mobile phones",
+      "Artificial intelligence (AI)",
+      "Helping others",
+      "Volunteering",
+      "My favourite subject",
+      "A school trip I remember",
+      "My best friend",
+      "My favourite sport",
+      "My ideal breakfast",
+      "Pets",
+      "Video games",
+      "Social media",
+      "Homework",
+      "School uniforms",
+      "My dream job",
+      "My favourite festival",
+      "Chinese New Year",
+      "My family",
+      "A book I enjoyed",
+      "Music I like",
+      "My hobby",
+      "Fast food",
+      "Rainy days",
+      "Taking the MTR",
+      "My favourite place in Hong Kong",
+      "Exams",
+      "Teamwork",
+      "A teacher who helped me",
+      "Recycling",
+      "Healthy eating",
+      "Sleep",
+      "My perfect weekend",
+      "Summer holidays",
+      "A funny moment",
+      "Learning English",
+      "School clubs",
+      "My favourite food",
+      "My favourite animal",
+      "The internet",
+      "Shopping",
+      "My best birthday",
+      "A movie I like",
+      "Exercise",
+      "Kindness",
+      "My neighbourhood",
+      "Cooking",
+      "Drawing",
+      "Reading",
+      "A goal for this year",
+      "Pocket money",
+      "Chores at home",
+      "A song I like",
+      "Board games",
+      "Travelling",
+      "My favourite season",
+      "Being a good classmate",
+      "A present I liked",
+      "Lunch at school",
+      "Sports Day",
+      "My morning routine",
+      "Helping at home",
+      "A new skill I want to learn",
+      "My favourite cartoon or anime",
+      "Dim sum",
+      "Going to the beach",
+      "Camping",
+      "Keeping secrets",
+      "Making new friends",
+      "A happy memory",
+      "Superheroes",
+      "Space travel",
+      "Zoos",
+      "My favourite app",
+      "Being on time",
+      "My school bag",
+      "Hong Kong street food",
+      "A role model",
+      "Saving money",
+      "Being polite"
+    ];
+    var BOOKLET = ["Robots", "Mobile phones", "Artificial intelligence (AI)", "Helping others", "Volunteering"];
+
+    (function () {
+      var deck = [];          // remaining topics this round (draw from the end)
+      var usedThisRound = []; // topics already shown this round
+      var current = null;
+      var roundNo = 1;
+      var positionInRound = 0;
+
+      var topicEl = document.getElementById('topic');
+      var labelEl = document.getElementById('label');
+      var tagEl = document.getElementById('bookletTag');
+      var noticeEl = document.getElementById('notice');
+      var roundCountEl = document.getElementById('roundCount');
+      var roundNoEl = document.getElementById('roundNo');
+      var allEl = document.getElementById('allTopics');
+
+      document.getElementById('bankCount').textContent = TOPICS.length;
+      document.getElementById('bankCount2').textContent = TOPICS.length;
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function refill(avoid) {
+        deck = shuffle(TOPICS);
+        // The next draw is the last element. Make sure it is not the topic just shown.
+        if (avoid != null && deck.length > 1 && deck[deck.length - 1] === avoid) {
+          var k = Math.floor(Math.random() * (deck.length - 1)); // any index except the last
+          var t = deck[deck.length - 1]; deck[deck.length - 1] = deck[k]; deck[k] = t;
+        }
+      }
+
+      function renderList() {
+        allEl.innerHTML = '';
+        TOPICS.forEach(function (t) {
+          var s = document.createElement('span');
+          s.textContent = t;
+          if (BOOKLET.indexOf(t) !== -1) s.classList.add('booklet');
+          if (usedThisRound.indexOf(t) !== -1) s.classList.add('used');
+          allEl.appendChild(s);
+        });
+      }
+
+      function nextTopic() {
+        var note = '';
+        if (deck.length === 0) {
+          if (current !== null) { roundNo++; note = 'All ' + TOPICS.length + ' topics have been shown. Starting round ' + roundNo + ' with a new shuffle!'; }
+          refill(current);
+          usedThisRound = [];
+          positionInRound = 0;
+        }
+        current = deck.pop();
+        usedThisRound.push(current);
+        positionInRound++;
+
+        topicEl.textContent = current;
+        topicEl.classList.remove('placeholder');
+        topicEl.classList.remove('pop');
+        void topicEl.offsetWidth; // restart animation
+        topicEl.classList.add('pop');
+        labelEl.textContent = 'Your topic';
+        tagEl.classList.toggle('show', BOOKLET.indexOf(current) !== -1);
+        noticeEl.textContent = note || (deck.length === 0 ? 'That was the last topic of round ' + roundNo + '.' : '');
+        roundCountEl.textContent = positionInRound;
+        roundNoEl.textContent = roundNo;
+        renderList();
+      }
+
+      function resetRound() {
+        deck = [];
+        usedThisRound = [];
+        current = null;
+        roundNo = 1;
+        positionInRound = 0;
+        topicEl.textContent = 'Ready?';
+        topicEl.classList.add('placeholder');
+        labelEl.textContent = 'Press “Next topic” to start';
+        tagEl.classList.remove('show');
+        noticeEl.textContent = '';
+        roundCountEl.textContent = 0;
+        roundNoEl.textContent = 1;
+        renderList();
+      }
+
+      document.getElementById('nextBtn').addEventListener('click', nextTopic);
+      document.getElementById('resetBtn').addEventListener('click', resetRound);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.target && /^(A|SUMMARY|INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') {
+          // Let a focused button handle its own Space/Enter to avoid double triggers.
+          if (e.target && e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+          e.preventDefault();
+          nextTopic();
+        }
+      });
+
+      renderList();
+
+      // For testing: expose the bank size.
+      window.IMPROMPTU_TOPIC_COUNT = TOPICS.length;
+    })();
+  </script>
+</body>
+</html>
